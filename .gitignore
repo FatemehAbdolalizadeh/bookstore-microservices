@@ -1,0 +1,12 @@
+.env
+__pycache__/
+.venv/
+k8s/database-secret.yaml
+
+*.json
+
+user_service/users.json
+product_service/products.json
+order_service/orders.json
+payment_service/payments.json
+notification_service/notifications.json

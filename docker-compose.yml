@@ -1,0 +1,124 @@
+
+services:
+  product-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: product_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - product-data:/var/lib/postgresql/data
+
+  user-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: user_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - user-data:/var/lib/postgresql/data
+
+  order-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: order_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - order-data:/var/lib/postgresql/data
+
+  payment-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - payment-data:/var/lib/postgresql/data
+
+  notification-db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: notification_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - notification-data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  product-service:
+    build:
+      context: .
+      dockerfile: product_service/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${DB_PASSWORD}@product-db:5432/product_db
+    depends_on:
+      - product-db
+
+  user-service:
+    build:
+      context: .
+      dockerfile: user_service/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${DB_PASSWORD}@user-db:5432/user_db
+    depends_on:
+      - user-db
+
+  order-service:
+    build:
+      context: .
+      dockerfile: order_service/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${DB_PASSWORD}@order-db:5432/order_db
+      PRODUCT_SERVICE_URL: http://product-service:8000
+      USER_SERVICE_URL: http://user-service:8001
+      PAYMENT_SERVICE_URL: http://payment-service:8003
+    depends_on:
+      - order-db
+      - product-service
+      - user-service
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment_service/Dockerfile
+    ports:
+      - "8003:8003"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${DB_PASSWORD}@payment-db:5432/payment_db
+      ORDER_SERVICE_URL: http://order-service:8002
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - payment-db
+      - rabbitmq
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification_service/Dockerfile
+    ports:
+      - "8004:8004"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${DB_PASSWORD}@notification-db:5432/notification_db
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - notification-db
+      - rabbitmq
+
+volumes:
+  product-data:
+  user-data:
+  order-data:
+  payment-data:
+  notification-data:
