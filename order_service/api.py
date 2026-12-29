@@ -1,3 +1,4 @@
+﻿from prometheus_fastapi_instrumentator import Instrumentator
 from pybreaker import CircuitBreakerError
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel
@@ -242,3 +243,7 @@ def update_order(
         "message": "Order status updated successfully!",
         "order": order
     }
+
+
+
+Instrumentator().instrument(app).expose(app)

@@ -1,3 +1,4 @@
+﻿from prometheus_fastapi_instrumentator import Instrumentator
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -6,6 +7,7 @@ from product_service.database import SessionLocal, create_tables
 from product_service.models import Product as ProductModel
 
 app = FastAPI()
+Instrumentator().instrument(app).expose(app)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -128,3 +130,4 @@ def remove_product(product_id: int, db: Session = Depends(get_db)):
         "message": "Product deleted successfully!",
         "product": deleted_product
     }
+

@@ -11,3 +11,5 @@ httpx
 tenacity
 pybreaker
 aio-pika
+
+prometheus-fastapi-instrumentator

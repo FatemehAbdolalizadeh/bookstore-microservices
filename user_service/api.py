@@ -1,3 +1,4 @@
+﻿from prometheus_fastapi_instrumentator import Instrumentator
 
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, EmailStr
@@ -233,3 +234,6 @@ def update_profile(
             "email": current_user.email
         }
     }
+
+
+Instrumentator().instrument(app).expose(app)

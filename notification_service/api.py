@@ -1,3 +1,4 @@
+﻿from prometheus_fastapi_instrumentator import Instrumentator
 
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel
@@ -167,3 +168,6 @@ def update_notification(
         "message": "Notification status updated successfully!",
         "notification": notification
     }
+
+
+Instrumentator().instrument(app).expose(app)

@@ -1,4 +1,4 @@
-
+﻿
 services:
   product-db:
     image: postgres:16
@@ -116,9 +116,30 @@ services:
       - notification-db
       - rabbitmq
 
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - product-service
+      - user-service
+      - order-service
+      - payment-service
+      - notification-service
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
 volumes:
   product-data:
   user-data:
   order-data:
   payment-data:
   notification-data:
+

@@ -1,3 +1,4 @@
+﻿from prometheus_fastapi_instrumentator import Instrumentator
 
 from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, Field
@@ -130,3 +131,6 @@ async def create_payment(
         "message": "Payment created successfully!",
         "payment": new_payment
     }
+
+
+Instrumentator().instrument(app).expose(app)
